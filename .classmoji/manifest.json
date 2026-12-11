@@ -6,7 +6,6 @@
       "assignments": {
         "seccomp": {
           "pages": [
-            "seccomp-guide",
             "seccomp-handout"
           ],
           "slides": []
