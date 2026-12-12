@@ -1,0 +1,5800 @@
+{
+  "blocks": [
+    {
+      "id": "cb3a7f74-11a0-4354-a6d2-478ebd04782f",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "本指南说明如何在宿主机上从当前仓库源码完整构建 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "riscv64",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 内核、用户态程序、64 MiB ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "ext4",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 根文件系统镜像以及仓内完整板级设备树（OS DTB），并通过 U-Boot ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "bootm",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 先后完成 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "RAM 根文件系统启动",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（第 1–9 节）与 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "原生 microSD 分区启动",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（第 10 节）。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "bf4f0785-bd42-4248-928c-120a94d63eab",
+      "type": "quote",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": " ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "重要前提与安全边界",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "  ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "构建产物",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：内核、用户态和根镜像等主要输出使用 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "build/vf2-repro/",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "；FAT32 夹具使用共享路径 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "build/fixtures/basic-fat32.img",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，Make 判断其已是最新时会复用。每步失败都须停止，不得使用旧内核或旧镜像代替。 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "硬件与固件范围",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：文中的物理地址布局与启动命令针对已实测的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "4 GiB RAM StarFive VisionFive 2 v1.3B 开发板",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（U-Boot ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "2021.10",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " / SDK Release31）及第 10 节所列的 microSD 分区布局。 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "日常启动提示",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：若 microSD 卡（",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "/dev/mmcblk0p1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）此前已完成根镜像部署，日常仅更新内核时只需执行 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "4.1 节",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "10.1 节",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "与 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "10.3 节",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "跳过第 10.2 节写卡步骤",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "即可保留卡上已有的文件。  ",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "cdd92af9-98b6-41b8-ae07-44211b6fa286",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "b6245c6b-9e19-4362-b710-f3b32f16d7e4",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "0. 终端分工与执行位置约定",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "fcae6dab-3a4c-43c7-9706-8008d3011249",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "本文所有代码块均",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "省略命令行提示符",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，复制命令时请勿输入 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "$",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "StarFive #",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 或 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "#",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。建议在宿主机开启三个独立终端，各终端的环境变量与当前目录互不共享：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "091b7e3e-1dbc-4023-8f1f-9c46bf6248de",
+      "type": "table",
+      "props": {
+        "textColor": "default"
+      },
+      "content": {
+        "type": "tableContent",
+        "columnWidths": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "headerRows": 1,
+        "rows": [
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "场景标记",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "所在终端与环境",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "预期目录或提示符",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "职责说明",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "宿主 Linux/WSL（终端 1）",
+                    "styles": {
+                      "bold": true
+                    }
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "开发机串口终端",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "StarFive #",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "（U-Boot）或 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "#",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "（板端 Shell）",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "运行 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "tio",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 连接开发板串口；进入 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "tio",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 后严禁输入宿主机命令",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "宿主 Linux/WSL（终端 2）",
+                    "styles": {
+                      "bold": true
+                    }
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "开发机服务终端",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "仓库根目录（含 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "Makefile",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "）",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "保持运行只读 TFTP 服务，向开发板提供启动镜像",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "宿主 Linux/WSL（终端 3）",
+                    "styles": {
+                      "bold": true
+                    }
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "开发机编译终端",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "仓库根目录（含 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "Makefile",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "）",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "执行源码编译、根文件系统装配、制盘与启动包打包",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Windows PowerShell",
+                    "styles": {
+                      "bold": true
+                    }
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "宿主机 Windows 终端",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "任意目录",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "仅在 WSL2 无法识别 USB 串口时用于 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "usbipd",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 转发排障",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "children": []
+    },
+    {
+      "id": "4d32c01e-73d5-477c-a24f-eff378af0faa",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "在启动各自任务前，请先将宿主机终端 1、2、3 切换至仓库根目录（若仓库路径不同请按实际位置替换）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "02f4e2db-8b5b-4674-aaba-e91a2ff85361",
+      "type": "terminal",
+      "props": {
+        "code": "cd ~/code/os/os-ta/blossom-new",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "19deb536-a8fd-4f4a-b82e-932ecd5e7af6",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "85fc70d6-64c0-498d-9039-9e7c295b8f30",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "1. 准备开发与交叉构建环境",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "edf67b4e-b5f6-40f3-a0e9-139119d7e6e5",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "VisionFive 2 的完整板级设备树源码与绑定头文件已内置于仓库 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "os/dts/",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。StarFive Linux 仅是这些已入库 DTS 的来源，编译和上板无需外部 Linux 源码树、厂商 SDK 或 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "VF2_LINUX_SRC",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。编译终端 3 可使用环境课件（仓库相对路径：",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "slides/environment.md",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）中的非 Nix 配置，也可在仓库根目录运行 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "nix develop path:.",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 进入本地开发环境；后者会设置 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "MUSL_CROSS_RV",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 和 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "LIBGCC_S_RV",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。公共构建不要求 Nix。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "96814512-8af3-45ec-b363-def00087f936",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "不使用 Nix 时，在终端 3 加载课件中保存的环境文件。例如，如果文件实际保存为 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "~/.config/blossom/environment",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，可执行以下命令；否则改为自己保存的真实路径。该示例文件不是仓库自带文件。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "2a531892-a2b6-4029-a259-9ae058e5f3bd",
+      "type": "terminal",
+      "props": {
+        "code": ". \"$HOME/.config/blossom/environment\"",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "15e4aa68-f50d-4fb5-b9bc-e51bec58033b",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "本板需要固定的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "nightly-2025-01-18",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "rust-src",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、内核目标 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "riscv64gc-unknown-none-elf",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 和用户态标准库目标 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "riscv64gc-unknown-linux-musl",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，以及课件配置的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "MUSL_CROSS_RV",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：它是 RISC-V musl 交叉工具链的完整前缀，末尾保留 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "-",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。使用 Rustup 时，在仓库根目录核对实际选中的工具链、组件和目标：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "28fab54f-3672-4e10-9a35-8ad0f7102553",
+      "type": "terminal",
+      "props": {
+        "code": "rustc --version\ncargo --version\nrustup show active-toolchain\nrustup component list --installed --toolchain nightly-2025-01-18\nrustup target list --installed --toolchain nightly-2025-01-18",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "e3c8e81b-245a-4282-bf50-00ca130fadf8",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "未安装的组件和目标按课件补齐。Rustup 已提供匹配的用户态目标标准库时无需设置 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "RUNNER_SYSROOT",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "；特殊配置若设置它，必须指向固定版本的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "Rust sysroot",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，不是交叉 GCC 的 C sysroot 或客体运行库目录。若环境中已有不适用的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "RUNNER_SYSROOT",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，可先执行 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "unset RUNNER_SYSROOT",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 使用当前 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "rustc",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 的 sysroot。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "efce8acd-f777-441a-b204-c780d119190f",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "当前 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "assemble-root-filesystem",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 还会准备固定身份的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "libgcc_s.so.1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：默认向 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "PATH",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 中的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "riscv64-linux-gnu-gcc",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 查询，或者使用 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "LIBGCC_S_RV",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 指向",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "同一 SHA-256 身份",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "的文件。所需 GNU 编译器或匹配资产不能假定课件已安装。",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "C.utf8",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " locale 默认使用仓内数据，无须另外寻找；如显式指定其他 locale 路径，也必须与固定身份一致。下面在终端 3 检查已加载的前缀、实际 libgcc 来源与 SHA-256：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "12d66455-aa6e-4798-93c4-3dae1f6588d3",
+      "type": "terminal",
+      "props": {
+        "code": "(\n  set -eu\n  if [ -z \"${MUSL_CROSS_RV:-}\" ]; then\n    printf '%s\\n' '请先在本终端加载课件环境文件并设置 MUSL_CROSS_RV' >&2\n    exit 1\n  fi\n  printf 'MUSL_CROSS_RV=%s\\n' \"$MUSL_CROSS_RV\"\n  if ! command -v \"${MUSL_CROSS_RV}gcc\"; then\n    printf '%s\\n' '找不到 RISC-V musl 交叉 GCC，请检查前缀及 PATH' >&2\n    exit 1\n  fi\n  if [ -n \"${LIBGCC_S_RV:-}\" ]; then\n    libgcc=\"$LIBGCC_S_RV\"\n  elif command -v riscv64-linux-gnu-gcc >/dev/null 2>&1; then\n    libgcc=\"$(riscv64-linux-gnu-gcc -print-file-name=libgcc_s.so.1)\"\n    case \"$libgcc\" in\n      /*) ;;\n      *) printf 'GNU 编译器未找到 libgcc_s.so.1：%s\\n' \"$libgcc\" >&2; exit 1 ;;\n    esac\n  else\n    printf '%s\\n' '缺少 riscv64-linux-gnu-gcc；请准备匹配资产并设置 LIBGCC_S_RV' >&2\n    exit 1\n  fi\n  printf 'libgcc 输入：%s\\n' \"$libgcc\"\n  printf '%s  %s\\n' 'e217643d8315bddf37281cc8bf048ceaf39ad25fd82521a47876164010f05372' \"$libgcc\" | sha256sum -c\n)",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "538414e0-c141-400f-8bf2-a9d22c0e415e",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "若编译器、文件或 SHA 检查失败，可按环境课件的运行资产说明（仓库相对路径：",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "slides/environment.md#固定身份的运行资产",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）从 Ubuntu 软件包取得匹配的 RISC-V 文件，设置 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "LIBGCC_S_RV",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 后重新检查；已有匹配文件时无需下载。不要改动校验，也不能把任意同名库当作兼容库。构建还会检查 ELF 架构、浮点 ABI、SONAME、依赖及异常展开导出。精确身份见运行库来源（仓库相对路径：",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "../userland/runtime/sources.md",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）；系统根不再装配整套 musl/glibc 和动态加载器，旧版课件与指南中的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "MUSL_LIBC_RV",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "GLIBC_LIBDIR_RV",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "MUSL_LIBC",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "GLIBC_LIBDIR",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 均不是当前 Make 的输入。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "11ee2c19-251b-4a7b-8673-6c7105b53b09",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "上板前需核对宿主工具是否实际可用。宿主机需要 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "cc",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "dtc",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "fdtput",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、支持目标 ELF 的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "readelf",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，以及 ext4 工具 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "mke2fs",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "debugfs",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "e2fsck",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "dumpe2fs",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "；生成 FAT32 夹具需要 dosfstools 的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "mkfs.fat",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "fsck.fat",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 和 mtools 的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "mcopy",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "mmd",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。在编译终端检查：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "c34d3e0c-96b0-4fb0-ab23-9385a3a0542e",
+      "type": "terminal",
+      "props": {
+        "code": "(\n  missing=0\n  for tool in cc dtc fdtput readelf mke2fs debugfs e2fsck dumpe2fs \\\n              mkfs.fat fsck.fat mcopy mmd sha256sum; do\n    if ! command -v \"$tool\" >/dev/null 2>&1; then\n      printf '缺少宿主工具：%s\\n' \"$tool\" >&2\n      missing=1\n    fi\n  done\n  [ \"$missing\" -eq 0 ]\n)",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "886c2f23-c959-462a-80a5-3d9fa12ba7cb",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "检查失败时安装缺失工具后再继续。串口终端 1 还需 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "tio",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（可用 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "command -v tio",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 检查），服务终端 2 需只读 TFTP 服务；第 7 节的命令使用 rs-tftpd，其他实现须使用各自的语法。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "8df23170-138c-4382-a980-33ae4ca4e031",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "a092f7ec-7373-4999-9f50-2f6fb4e12023",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "2. 创建本次构建的独立输出目录",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "dc175edd-aee9-4a56-92a3-2daca4abae01",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "宿主 Linux/WSL（终端 3，仓库根目录）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——定义工作目录变量并创建输出目录 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "build/vf2-repro",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "PROJECT",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 与 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "OUT",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 仅在终端 3 中使用）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "15156850-1bab-45c0-8f30-ab71b4ee25cb",
+      "type": "terminal",
+      "props": {
+        "code": "PROJECT=\"$PWD\"\nOUT=\"$PROJECT/build/vf2-repro\"\nmkdir -p \"$OUT/boot\"",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "bb2f78a2-e6fe-425d-899a-01e7e84b7c1c",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "4874ffc3-c51a-4b93-95f3-ebf95e376d24",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "3. 从源码构建用户态程序与 64 MiB ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "ext4",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 根镜像",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "6ead0b1e-f302-4961-993c-19a9101d47e4",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "6445eb3d-8d1d-4229-b61a-d4e543b103d8",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 3,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "3.1 编译用户态程序并装配根文件系统树",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "03257af4-a1ea-4229-bbce-a776cc7aefe4",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "宿主 Linux/WSL（终端 3，仓库根目录）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——从源码构建 BusyBox、用户态工具、Rust ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "std",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 执行器及 C 自测程序，并装配根文件系统目录树：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "951fc44e-5a21-4323-b58b-486159bf6cf7",
+      "type": "terminal",
+      "props": {
+        "code": "(\n  if [ -z \"${MUSL_CROSS_RV:-}\" ]; then\n    printf '%s\\n' '请先在本终端加载课件环境文件并设置 MUSL_CROSS_RV' >&2\n    exit 1\n  fi\n  if [ -z \"${OUT:-}\" ]; then\n    printf '%s\\n' '请先在本终端完成第 2 节的输出目录设置' >&2\n    exit 1\n  fi\n  make assemble-root-filesystem ARCH=riscv64 \\\n    MUSL_CROSS=\"$MUSL_CROSS_RV\" \\\n    RUNNER_LINKER=\"${MUSL_CROSS_RV}gcc\" \\\n    LIBGCC_S=\"${LIBGCC_S_RV:-}\" \\\n    ROOTFS_OUTPUT_DIR=\"$OUT/rootfs\" \\\n    GUEST_USERLAND_OUTPUT_DIR=\"$OUT/userland\" \\\n    RUNTIME_LIBRARIES_OUTPUT_DIR=\"$OUT/runtime\" \\\n    BUSYBOX_BUILD_DIR=\"$OUT/busybox\" \\\n    RUNNER_TARGET_DIR=\"$OUT/contest-run\" \\\n    USER_SELFTEST_BUILD_DIR=\"$OUT/selftests\"\n)",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "aa101093-8b9a-47d4-a242-d0baeb615e92",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "efa56ebb-09ea-4970-95a6-7ab0d69fbe37",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 3,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "3.2 制作无日志的 64 MiB raw ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "ext4",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 根镜像",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "f14e59be-4c4c-40c7-8ed4-f68ec0b1a2d1",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "宿主 Linux/WSL（终端 3，仓库根目录）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——将 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "$OUT/rootfs",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 打包为 64 MiB 的无日志（no-journal）",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "ext4",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 裸镜像（同时供后续 RAM 启动包封装与 microSD 部署使用）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "a28e781f-db8b-4439-b51b-717ff6d013a9",
+      "type": "terminal",
+      "props": {
+        "code": "make create-ext4-image ARCH=riscv64 \\\n  ROOTFS_TREE_DIR=\"$OUT/rootfs\" \\\n  SYSTEM_ROOT_EXT4_IMAGE=\"$OUT/boot/root.ext4\" \\\n  EXT4_PROFILE=seed4k EXT4_SIZE_MIB=64",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "29f7ed51-a938-4032-bd3c-3e57d294edd7",
+      "type": "bulletListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "64 MiB 对应后续 microSD 分区写入的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "0x20000",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 个扇区。当前装配包含一个 64 MiB FAT32 夹具，本任务尚未验证当前源码能否制出 64 MiB 根镜像；若制盘失败（例如空间不足），须停止排查，切勿使用旧镜像或盲目更改写盘扇区。改变镜像大小前须重新核对 RAM 装载区间、目标分区及写入范围。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "d01a71b3-0bc3-43e9-98bc-44e28d35ed8b",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "b83849f6-c355-41b8-865d-a529f2471d0d",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "4. 编译板级设备树并打包 RAM 启动镜像",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "8f2756cd-0697-4261-b924-35240b0982cc",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "570bdd85-9083-47cc-b725-3ba65040e78b",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 3,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "4.1 从仓内源码生成完整 OS DTB",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "68356226-bdd9-4b63-a372-601aff6641ee",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "仓内 VisionFive 2 设备树入口为 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "os/dts/riscv64/starfive/visionfive2-full.dts",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（基于 StarFive SDK ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "JH7110_VF2_6.12_v6.0.0",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 提交 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "4cecf169",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 的完整 v1.3B 硬件描述，补充了本板固件交接的 OpenSBI 保留区及 OTP/EEPROM/DDR 控制器节点；详见 设备树全量对照表（仓库相对路径：",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "visionfive2-dts-comparison.md",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "））。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "c5219fcf-aebe-4ca9-a6c2-5cc6416c9bef",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "宿主 Linux/WSL（终端 3，仓库根目录）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——调用宿主 C 预处理器与 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "dtc",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 生成 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "board-input.dtb",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（RAM 模式与 SD 模式共用同一份硬件 DTB 输入）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "283eb377-2c58-4947-8596-5ed5d5a2c393",
+      "type": "terminal",
+      "props": {
+        "code": "make build-board-dtb ARCH=riscv64 TARGET_PLATFORM=visionfive2 \\\n  BOARD_DTB_OUTPUT=\"$OUT/board-input.dtb\"",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "f6eecf7e-7e82-495a-ab29-51c74c6bf4f1",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "f6e06ea2-721a-4da7-bd5c-4c663e735a71",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 3,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "4.2 编译内核并生成 U-Boot RAM 启动包",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "7157161d-ae46-4515-818a-e900f72e2872",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "宿主 Linux/WSL（终端 3，仓库根目录）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——编译 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "riscv64",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "release",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 内核，并将内核、64 MiB ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "root.ext4",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 与 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "board-input.dtb",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 打包到 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "$OUT/boot/ram",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 子目录（打包后清理子目录中无需通过 TFTP 下发的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": ".elf",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "/",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": ".bin",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 副本，保留 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "$OUT/kernel.elf",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 供符号调试）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "763ad431-4cad-441e-b120-fc1fd9e3bd4b",
+      "type": "terminal",
+      "props": {
+        "code": "make package-board-boot-images ARCH=riscv64 \\\n  TARGET_PLATFORM=visionfive2 KERNEL_BUILD_PROFILE=release \\\n  KERNEL_CARGO_TARGET_DIR=\"$OUT/kernel-target\" \\\n  KERNEL_ELF_OUTPUT=\"$OUT/kernel.elf\" \\\n  BOARD_BOOT_IMAGES_OUTPUT_DIR=\"$OUT/boot/ram\" \\\n  BOARD_ROOT_EXT4_IMAGE=\"$OUT/boot/root.ext4\" \\\n  BOARD_OS_DTB=\"$OUT/board-input.dtb\" \\\n  BOARD_ROOT_DEVICE=/dev/ram0 BOARD_ROOT_MODE=rw\n\nrm -- \"$OUT/boot/ram/kernel.elf\" \"$OUT/boot/ram/kernel.bin\"",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "ee2fd3a6-04dc-4f8f-9168-3379e40c7a79",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "$OUT/boot/ram/",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 目录下保留供 U-Boot 下载的四个文件：",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "boot.env",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "kernel.uImage",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "root.uInitrd",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "board.dtb",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（已由打包器自动写入 initrd 负载的物理地址范围）。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "4dfdf7ed-e46d-4185-8d02-418f3a73149e",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "eaf6b937-4f73-4dad-893d-f7b0d807c16a",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "5. 本板物理内存与地址空间约定",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "08771934-a2ca-48e7-8de1-425a130d2ffc",
+      "type": "bulletListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "物理 RAM 范围",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "[0x4000_0000, 0x1_4000_0000)",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（4 GiB），其中 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "[0x4000_0000, 0x4008_0000)",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（512 KiB）为 OpenSBI ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "no-map",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 保留区。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "bfbbba0c-edd2-4ca1-bef2-1cf7577bdc3e",
+      "type": "bulletListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "物理地址直传",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：与 LoongArch64 的 DMW 虚拟地址不同，VisionFive 2 U-Boot 的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "kernel_addr_r",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "ramdisk_addr_r",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "fdt_addr",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 均直接使用",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "物理地址",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（具体数值由 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "boot.env",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 自动导入）。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "b9ae9049-4500-456e-9ae0-1cef44787ab9",
+      "type": "bulletListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "暂存地址约定",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：U-Boot 默认 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "loadaddr=0xa0000000",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 用于暂存 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "boot.env",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "；第 10.2 节写 SD 卡时使用 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "[0x8000_0000, 0x8400_0000)",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 暂存 64 MiB 裸镜像 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "root.ext4",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "efc69648-dd6a-4c98-8550-19632794502f",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "83162fa9-6d06-4d79-91af-978014d29ec3",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "6. 连接开发板串口",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "400f6e0a-e6c3-440a-a279-2407bb12c629",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "本板串口参数固定为 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "115200",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 波特率、",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "8N1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、无流控",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。请先确认宿主机上没有其他进程占用该串口（若已有 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "tio",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 会话则直接复用）。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "0964c970-2155-41fd-837b-6bd5e06232a1",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "宿主 Linux/WSL（终端 1，仓库根目录）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——按本机实际串口设备路径启动 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "tio",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 并开启日志记录：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "6af35bf9-745a-4c7e-a87f-48464dc8f99d",
+      "type": "terminal",
+      "props": {
+        "code": "mkdir -p \"$PWD/build/vf2-repro\"\nSERIAL=/dev/ttyUSB0\ntio --baudrate 115200 --databits 8 --parity none --stopbits 1 \\\n  --flow none --input-mode normal --script-run never \\\n  --log --log-file \"$PWD/build/vf2-repro/uart-$(date -u +%Y%m%dT%H%M%SZ).log\" \"$SERIAL\"",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "d27fe063-ea40-4980-a50d-57cb94c3262c",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "连接成功后按开发板复位键（RESET）并中断自动启动，进入 U-Boot ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "StarFive #",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 提示符。在串口中输入命令时请逐条执行，每条命令等待最多 30 秒，切勿盲目连续重发。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "78a6d9ff-4da4-40e1-8f9c-7883b3594218",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "9c7ac055-c330-4047-9434-4232ab0a89e1",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "7. 启动宿主机 TFTP 服务并配置 U-Boot 网络",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "dc609058-7d03-4771-9281-245db4e47e48",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "本指南示例使用以下直连网段配置（连接开发板 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "GMAC1 / ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "ethernet@16040000",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 网口，宿主机网卡需已配置 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "192.168.77.1/24",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "94756935-401b-4d78-b02f-845276fbaadd",
+      "type": "bulletListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "宿主机（TFTP Server）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "192.168.77.1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（服务根目录为 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "$PWD/build/vf2-repro/boot",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "4387f492-add3-4033-96e3-4d56516de6e1",
+      "type": "bulletListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "开发板（U-Boot Client）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "192.168.77.2",
+          "styles": {
+            "code": true
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "20484e2d-cf1f-4fe7-8a88-f7b63e19f92b",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "宿主 Linux/WSL（终端 2，仓库根目录）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——以下 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "tftpd -i/-p/-d/-r",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 参数属于 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "rs-tftpd",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "；先确认终端中的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "tftpd",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 确为该实现及其参数，再启动只读服务并保持前台运行。若使用其他 TFTP 实现，须按其自身语法配置同一只读根目录，不能照搬这些参数。若 69 端口已有服务，请先确认其根目录是否指向 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "build/vf2-repro/boot",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "bfc9e1eb-35b2-4ba9-bb06-daaddb976749",
+      "type": "terminal",
+      "props": {
+        "code": "TFTP_ROOT=\"$PWD/build/vf2-repro/boot\"\nsudo \"$(command -v tftpd)\" -i 192.168.77.1 -p 69 -d \"$TFTP_ROOT\" -r",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "15b3a81f-bc9f-4c77-9f78-5eab9133d973",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "板卡 U-Boot（串口终端 1，提示符 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "StarFive #",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——仅在当前 RAM 环境中配置网络参数（",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "切勿执行 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "saveenv",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "5c7415da-430c-45b3-af88-6909df097047",
+      "type": "codeBlock",
+      "props": {
+        "language": "text",
+        "copyable": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "setenv ipaddr 192.168.77.2\nsetenv serverip 192.168.77.1\nsetenv netmask 255.255.255.0\nsetenv ethact ethernet@16040000",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "675dad4f-8731-43f8-8c01-569057c459c2",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "f22c2eeb-fc42-40e3-bc88-c5d5038d24ed",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "8. 在 U-Boot 中加载并启动 RAM 根文件系统",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "babea568-222e-42d4-b458-703901cdcb30",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "板卡 U-Boot（串口终端 1，提示符 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "StarFive #",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——逐条执行以下命令（确认每条命令成功返回 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "StarFive #",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 后再输入下一条；VisionFive 2 必须使用",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "三参数形式 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "bootm ${kernel_addr_r} ${ramdisk_addr_r} ${fdt_addr}",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "671b3384-4106-4311-bf9b-e3ef34441e82",
+      "type": "codeBlock",
+      "props": {
+        "language": "text",
+        "copyable": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "tftpboot ${loadaddr} ram/boot.env\nenv import -t ${loadaddr} ${filesize}\ntftpboot ${kernel_addr_r} ram/kernel.uImage\ntftpboot ${ramdisk_addr_r} ram/root.uInitrd\ntftpboot ${fdt_addr} ram/board.dtb\nfdt addr ${fdt_addr}\nsetenv bootargs \"${bootargs} blossom.boot=shell\"\nbootm ${kernel_addr_r} ${ramdisk_addr_r} ${fdt_addr}",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "9a5f719d-4261-4fb3-a5b2-1bc7710ea2f6",
+      "type": "bulletListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "说明：",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "boot.env",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 已提供根设备与内存上限参数，追加 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "blossom.boot=shell",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 用于显式进入交互式 BusyBox Shell。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "bf9dfae7-6196-4621-a6d3-c8e3910834c9",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "ec4f5545-98db-44d2-8970-1f053e279c70",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "9. 板端 Shell 验证与正常停机（Halt）",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "adbcb8eb-8f9e-4dc9-bda5-b9f404ba62ba",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "内核启动全部四个应用核并挂载 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "/dev/ram0",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 后，串口将进入 BusyBox Shell（提示符 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "#",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）。测试完毕后，执行以下命令同步缓存并正常停机：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "17e0ec67-a83e-49de-96d7-9dd13a5dd1fc",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "板卡 Shell（串口终端 1，提示符 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "#",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "c5d9002e-8408-4bd8-8f74-7bd026badea5",
+      "type": "terminal",
+      "props": {
+        "code": "sync\n/bin/busybox halt",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "e7c3860c-b758-445a-b8f0-d4c6bdef4f9c",
+      "type": "bulletListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "看到 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "INIT exited",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "NET stopped",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "ROOTFS synchronized and retired",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 与 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "CPU stop complete",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 后即表示系统已彻底停稳。由于系统已 Halt，若需再次启动请按开发板物理 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "RESET",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 键。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "5fc7402e-d14d-4912-9639-155f72beb42f",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "0218bc97-97e5-4e30-9523-b71d02d33f88",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "10. 部署并启动原生 microSD 分区根（",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "/dev/mmcblk0p1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "c3fa75da-380d-496e-93fa-18c9df7efaaf",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "本节说明如何将第 3 节构建的 64 MiB ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "root.ext4",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 部署到板载 microSD 卡的第一分区，并从 microSD 分区直接启动系统。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "61a56ce5-793c-4a18-889a-5caa979561c3",
+      "type": "quote",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": " ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "设备编号对照说明",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "  在 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "U-Boot",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 中，microSD 卡槽对应 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "MMC device ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "mmc dev 1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）； 在 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "BLOSSOM 内核",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "中，当前驱动仅绑定 SDIO1 控制器并将其注册为 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "/dev/mmcblk0",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（第一分区为 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "/dev/mmcblk0p1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）。请勿将两者的编号混淆。  ",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "8f19370d-220c-4d63-b4b8-e225744c23bc",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "854ede9a-06a5-4f84-bb5d-0dcb6f189e55",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 3,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "10.1 在宿主机生成无 initrd 的 SD 启动包",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "4b69f344-a0c6-40fe-8e83-b865953a26c5",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "宿主 Linux/WSL（终端 3，仓库根目录，沿用变量 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "$OUT",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——将 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "BOARD_ROOT_EXT4_IMAGE",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 置空（不打包 ramdisk），指定根设备为 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "/dev/mmcblk0p1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，生成 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "$OUT/boot/sd",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 启动包：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "0fa358a8-d7b8-4d2d-a3f0-4efeb71216e1",
+      "type": "terminal",
+      "props": {
+        "code": "make package-board-boot-images ARCH=riscv64 \\\n  TARGET_PLATFORM=visionfive2 KERNEL_BUILD_PROFILE=release \\\n  KERNEL_CARGO_TARGET_DIR=\"$OUT/kernel-target\" \\\n  KERNEL_ELF_OUTPUT=\"$OUT/kernel.elf\" \\\n  BOARD_BOOT_IMAGES_OUTPUT_DIR=\"$OUT/boot/sd\" \\\n  BOARD_ROOT_EXT4_IMAGE= \\\n  BOARD_OS_DTB=\"$OUT/board-input.dtb\" \\\n  BOARD_ROOT_DEVICE=/dev/mmcblk0p1 BOARD_ROOT_MODE=rw\n\nrm -- \"$OUT/boot/sd/kernel.elf\" \"$OUT/boot/sd/kernel.bin\"",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "8904548f-2be3-4e02-a9b7-ee62f3f4c80e",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "7a158045-4650-40c8-bd2b-39bb2e77e339",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 3,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "10.2 首次部署：通过 TFTP 下载并由 U-Boot 写入 microSD 分区 1",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "795f53c0-78f2-40c9-8088-506d374fc914",
+      "type": "quote",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": " ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "覆盖警告",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：本步骤会覆写 microSD 卡第一分区前 64 MiB 的数据（保留 MBR/GPT 分区表与前 1 MiB 空间不变），",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "仅在首次安装或需要重置根文件系统时执行",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "；日常更新内核或验证持久性时请直接跳至 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "10.3 节",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。 ",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "de0bea95-ac8a-4708-87e0-c530b526c4f2",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "本板此前验证的 microSD 卡分区与写入几何参数如下；这不代表当前源码新制的 64 MiB 镜像已经验证。写入前必须确认第 3 节成功生成该大小的裸镜像，且下表几何与当前卡一致：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "7a621fb7-1f8b-4e28-a7f0-231c8e6d2f12",
+      "type": "table",
+      "props": {
+        "textColor": "default"
+      },
+      "content": {
+        "type": "tableContent",
+        "columnWidths": [
+          null,
+          null
+        ],
+        "headerRows": 1,
+        "rows": [
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "参数项",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "本卡实测数值",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "目标设备与分区",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "U-Boot ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "mmc 1",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 分区 1 / 内核设备名 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "/dev/mmcblk0p1",
+                    "styles": {
+                      "code": true
+                    }
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "整卡总扇区数",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "122138624",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 个 512 字节扇区",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "第一分区起点与长度",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "起始 LBA ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "2048",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "（十六进制 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "0x800",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "），长度 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "122136543",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 个扇区",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "root.ext4",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 字节数",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "十进制 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "67108864",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 字节（64 MiB）",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "本次写入范围",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "起始 LBA ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "0x800",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "，扇区数 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "0x20000",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "（十进制 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "131072",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 个扇区，覆盖 LBA ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "[2048, 133120)",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "）",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "children": []
+    },
+    {
+      "id": "8c754bcd-e1b7-47c1-898c-48786467c21f",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "步骤 1：板卡 U-Boot（串口终端 1，提示符 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "StarFive #",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——切换至 MMC 设备 1 并核对分区 1 起始扇区是否为 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "2048",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（若不符请立即停止）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "64550ca7-5315-477b-8734-ec9c6b608433",
+      "type": "codeBlock",
+      "props": {
+        "language": "text",
+        "copyable": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "mmc dev 1\nmmc part",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "044e719a-4925-4f1a-bb66-ad348e7325de",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "步骤 2：板卡 U-Boot（串口终端 1，提示符 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "StarFive #",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——将 64 MiB 裸镜像 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "root.ext4",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 下载至物理地址 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "0x80000000",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "（",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "严禁写入带 64 字节头部的 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "root.uInitrd",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "），确认传输字节数为 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "67108864",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 后写入分区 1：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "eea86eba-562e-4fdb-9c71-e5a043fab5cb",
+      "type": "codeBlock",
+      "props": {
+        "language": "text",
+        "copyable": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "tftpboot 0x80000000 root.ext4\nmmc write 0x80000000 0x800 0x20000",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "2ce1360a-3750-4e7d-bfcd-3b162702623c",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "看到 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "131072 blocks written: OK",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 即表示写入成功。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "37c7c5c4-e5f1-4e25-8db3-c3eee1b21622",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "ee0fad4e-1b29-4be1-bdd6-c84ffb81f5c6",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 3,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "10.3 从 microSD 分区根启动系统",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "57f9972e-5dc9-416c-b6a2-6867d7f3e1f4",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "板卡 U-Boot（串口终端 1，提示符 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "StarFive #",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，已按第 7 节配置网络）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——加载 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "sd/",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 子目录下的环境、内核与设备树，并使用 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "bootm ${kernel_addr_r} - ${fdt_addr}",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 启动（中间的 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "-",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 表示无 ramdisk）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "f39122aa-aaf7-4c1b-8c7a-a896dad697b6",
+      "type": "codeBlock",
+      "props": {
+        "language": "text",
+        "copyable": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "tftpboot ${loadaddr} sd/boot.env\nenv import -t ${loadaddr} ${filesize}\ntftpboot ${kernel_addr_r} sd/kernel.uImage\ntftpboot ${fdt_addr} sd/board.dtb\nfdt addr ${fdt_addr}\nsetenv bootargs \"${bootargs} blossom.boot=shell\"\nbootm ${kernel_addr_r} - ${fdt_addr}",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "d478fc6e-5fd4-4602-b1b2-1a2b14a0eae6",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "384d74a4-6c01-407b-aba4-40dc4cfbc10c",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 3,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "10.4 验证跨重启 microSD 持久化与清理临时包",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "681154ed-2e9d-4c18-b45d-5b5b95e30fc1",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "步骤 1：板卡 Shell（串口终端 1，已从 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "/dev/mmcblk0p1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 启动进入 ",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "#",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——在 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "/root",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 下写入测试标记文件，同步落盘并正常 Halt：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "b4e5b15a-45c3-4e42-8ab9-9182a3e9ebf4",
+      "type": "terminal",
+      "props": {
+        "code": "printf '%s\\n' VF2-SD-P1-CHECK-01 > /root/sd-p1-check\nsync\n/bin/busybox halt",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "432423b9-b766-4048-a9cc-bfa24be3b381",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "步骤 2：人工按开发板 RESET 键回到 U-Boot",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——按第 7 节恢复网络变量，",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "仅执行第 10.3 节",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "重新从 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "/dev/mmcblk0p1",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 启动，在板端 Shell 中验证标记文件完好保留：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "7c604463-b59e-4807-808f-7535ed058b71",
+      "type": "terminal",
+      "props": {
+        "code": "cat /root/sd-p1-check",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "24cab2f7-c829-4c3d-8dac-46f3ac26ef29",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "步骤 3（可选）：宿主 Linux/WSL（终端 3）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "——若后续仅使用 SD 根启动、不再使用 RAM 启动包，可清理 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "$OUT/boot/ram",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 与待写裸镜像副本（保留 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "$OUT/kernel.elf",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "、",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "board-input.dtb",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 与 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "$OUT/boot/sd/",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 正式启动文件）：",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "561d7fd3-3af7-41aa-ae02-da5800ee27ba",
+      "type": "terminal",
+      "props": {
+        "code": "rm -- \"$OUT/boot/root.ext4\" \\\n  \"$OUT/boot/ram/boot.env\" \"$OUT/boot/ram/kernel.uImage\" \\\n  \"$OUT/boot/ram/root.uInitrd\" \"$OUT/boot/ram/board.dtb\"",
+        "title": "Terminal",
+        "copyable": true
+      },
+      "children": []
+    },
+    {
+      "id": "0f922afd-0070-4365-ac76-81b62a0c6f55",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "569c4ac8-123b-4f01-be46-c542b8fe9eef",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "11. 常见问题排查",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "a9872533-8caa-4636-8f80-4f136a1f6456",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "若在 Windows + WSL2 环境下找不到串口设备，请在 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "Windows PowerShell（管理员）",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 中执行 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "usbipd list",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 确认目标 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "BUSID",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "，依次运行 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "usbipd bind --busid <BUSID>",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " 与 ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "usbipd attach --wsl --busid <BUSID>",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "。",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "0d51ef97-1e61-42db-ba0c-a7393375c971",
+      "type": "table",
+      "props": {
+        "textColor": "default"
+      },
+      "content": {
+        "type": "tableContent",
+        "columnWidths": [
+          null,
+          null
+        ],
+        "headerRows": 1,
+        "rows": [
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "故障现象",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "排查与处理方式",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "构建、装配或制盘报错",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "保留完整报错信息并停止排查，切勿使用旧镜像或旧内核替代",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "串口无任何输出",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "检查开发板供电、串口线连接、",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "115200 8N1",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 参数，确认宿主机只有一个终端打开该串口",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "TFTP 下载超时或导入失败",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "检查宿主机 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "192.168.77.1/24",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 地址、",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "build/vf2-repro/boot",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 目录及防火墙设置；传输失败时切勿继续执行 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "bootm",
+                    "styles": {
+                      "code": true
+                    }
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "内核启动输出 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "RTC ... source=unset",
+                    "styles": {
+                      "code": true
+                    }
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "板载 RTC 未校准或返回无效公历（如月/日为 0）时，内核会记录诊断并以 Unix 零起点继续初始化单调时钟，不影响系统正常启动",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "U-Boot 自检曾打印 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "Card did not respond to voltage select! : -110",
+                    "styles": {
+                      "code": true
+                    }
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "属于 U-Boot 阶段扫描提示；只要进入内核后 SDIO1 驱动正常识别并挂载 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "/dev/mmcblk0p1",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "，无需在 U-Boot 反复重置卡槽",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "INIT running",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 后未进入 Shell",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "检查 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "bootargs",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " 是否附加了 ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "text",
+                    "text": "blossom.boot=shell",
+                    "styles": {
+                      "code": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "，以及根文件系统镜像是否完整写入",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "children": []
+    },
+    {
+      "id": "9ef444e3-d48b-4169-947d-4fd1556b63de",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [],
+      "children": []
+    },
+    {
+      "id": "90d04ffb-9b71-4e06-8e6e-5899598cbf90",
+      "type": "heading",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left",
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "12. 设备树来源与历史实板验证记录",
+          "styles": {}
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "a56fc58f-e409-40da-8da0-5735fb058754",
+      "type": "numberedListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "仓内设备树源码基线",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：",
+          "styles": {}
+        }
+      ],
+      "children": [
+        {
+          "id": "fd6c6832-b086-4272-a3d6-6a6dea4d0ea5",
+          "type": "bulletListItem",
+          "props": {
+            "backgroundColor": "default",
+            "textColor": "default",
+            "textAlignment": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "os/dts/riscv64/starfive/visionfive2-full.dts",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " 及其包含的 DTSI/绑定头文件源自 StarFive 官方 SDK ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "JH7110_VF2_6.12_v6.0.0",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "（",
+              "styles": {}
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/starfive-tech/linux/tree/4cecf169f38eb94b40e307f5f870055e4d9d64f1/arch/riscv/boot/dts/starfive",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "提交 ",
+                  "styles": {}
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "4cecf169",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "，本地合流提交 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "3b65338f",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "）。",
+              "styles": {}
+            }
+          ],
+          "children": []
+        },
+        {
+          "id": "2214b4fe-08da-475d-92bc-7ee06fdfcd2e",
+          "type": "bulletListItem",
+          "props": {
+            "backgroundColor": "default",
+            "textColor": "default",
+            "textAlignment": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "完整设备树保留了原厂全部外设节点（包括 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "mmc0",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "/eMMC、",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "mmc1",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "/SDIO1、",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "gmac0",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " 与 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "gmac1",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "）；内核仅按需绑定已实现的驱动（",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "mmc1",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " 与 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "ethernet1",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "），未绑定设备自然忽略，不通过删减设备树节点来规避解析（详见 设备树全量对照表（仓库相对路径：",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "visionfive2-dts-comparison.md",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "） 与 未决事项（仓库相对路径：",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "未决事项.md",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "））。",
+              "styles": {}
+            }
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "c11f9c2d-2eae-4a7b-8fbd-5f6348792705",
+      "type": "numberedListItem",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "RTC 授时容错修复与实板记录",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "：",
+          "styles": {}
+        }
+      ],
+      "children": [
+        {
+          "id": "92315794-bc36-490c-af50-0837012551d7",
+          "type": "bulletListItem",
+          "props": {
+            "backgroundColor": "default",
+            "textColor": "default",
+            "textAlignment": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "修前基线 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "43389aa1",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "（debug ELF ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "2ca3e55d…",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "）在遇到未校准 RTC 日历转换时曾于 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "src/time.rs:337",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " 触发 panic（归档于 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "build/vf2-full-native/",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "）。",
+              "styles": {}
+            }
+          ],
+          "children": []
+        },
+        {
+          "id": "99dda814-29ae-4af6-ae56-0f4b9c72bb56",
+          "type": "bulletListItem",
+          "props": {
+            "backgroundColor": "default",
+            "textColor": "default",
+            "textAlignment": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "修复后将可选的硬件 RTC 实时日历授时与单调时钟初始化解耦：当 RTC 采样返回无效日期（如实板样本 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "[2000, 0, 0, 0, 40, 4]",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "）时，打印 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "source=unset",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " 诊断并从 Unix 零起点继续推进时间。",
+              "styles": {}
+            }
+          ],
+          "children": []
+        },
+        {
+          "id": "9df2c115-49f5-42a7-a7de-52a2dca1c63b",
+          "type": "bulletListItem",
+          "props": {
+            "backgroundColor": "default",
+            "textColor": "default",
+            "textAlignment": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "修后 debug ELF（",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "f9e09e65…",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "，归档于 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "build/vf2-rtc/final-evidence.json",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "）与仓内设备树 release ELF（",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "2a3cb332…",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "，归档于 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "build/dts-inrepo/{vf2-ram-native,vf2-sd-native}.json",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "）均已在实板上完成四核 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "READY",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "、RAM 根与 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "/dev/mmcblk0p1",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " SD 根挂载、",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "fs:file_shared",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "（2 TAP）与 ",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "process:affinity",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "（5 TAP）自测通过、",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "sync",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " 落盘及完整正常 Halt 验证。",
+              "styles": {}
+            }
+          ],
+          "children": []
+        },
+        {
+          "id": "24f33cc8-99f8-49bd-bf2a-fbe49cff8fdf",
+          "type": "bulletListItem",
+          "props": {
+            "backgroundColor": "default",
+            "textColor": "default",
+            "textAlignment": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "更多通用上板规范与分代网络测试记录请参阅 公开上板指南（仓库相对路径：",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "../docs/boards.md",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "） 与 阶段十一记录（仓库相对路径：",
+              "styles": {}
+            },
+            {
+              "type": "text",
+              "text": "阶段十一记录.md",
+              "styles": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "）。",
+              "styles": {}
+            }
+          ],
+          "children": []
+        }
+      ]
+    }
+  ]
+}
