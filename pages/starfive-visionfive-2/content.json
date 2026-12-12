@@ -1,6 +1,34 @@
 {
   "blocks": [
     {
+      "id": "8dd6e158-8399-46ef-bb1b-76f15030ab67",
+      "type": "paragraph",
+      "props": {
+        "backgroundColor": "default",
+        "textColor": "default",
+        "textAlignment": "left"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "相关指南：",
+          "styles": {}
+        },
+        {
+          "type": "link",
+          "href": "http://10.70.250.195:12346/npucore-class/83268f43-2b7f-4d82-8056-109f5cf6aa69",
+          "content": [
+            {
+              "type": "text",
+              "text": "Loongson 2K1000LA：从源码构建与实板上板指南",
+              "styles": {}
+            }
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
       "id": "cb3a7f74-11a0-4354-a6d2-478ebd04782f",
       "type": "paragraph",
       "props": {
